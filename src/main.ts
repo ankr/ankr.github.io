@@ -1,104 +1,74 @@
-import { createElement } from "./create-element.js";
+export type Theme = "light" | "dark";
 
-interface Project {
-    title: string;
-    description: string;
-    githubUrl: string;
-    previewUrl: string;
-}
+const STORAGE_KEY = "theme";
 
-const projects: Project[] = [
-    {
-        title: "gp-test",
-        description:
-            "Just a simple test showing that github pages for other repositories shows up on the same domain.",
-        githubUrl: "https://github.com/ankr/gp-test",
-        previewUrl: "/gp-test",
-    },
-    {
-        title: "vector.js",
-        description:
-            'A 2d vector class exposing a "immutable" vector object using Object.freeze() - I use this in almost all my game/animation projects.',
-        githubUrl: "https://github.com/ankr/vector.js",
-        previewUrl: "/vector.js",
-    },
-    {
-        title: "annie.js",
-        description:
-            "Simple tween animation framework, still in its early days.",
-        githubUrl: "https://github.com/ankr/annie.js",
-        previewUrl: "/annie.js",
-    },
-    {
-        title: "timer.js",
-        description:
-            "A game timer to be used in a game loop, is has pause/resume functionalities.",
-        githubUrl: "https://github.com/ankr/timer.js",
-        previewUrl: "/timer.js",
-    },
-];
-
-const createIcon = (name: string) => {
-    return createElement("span", {
-        attributes: { class: "icss-stack icss-tada-hover" },
-        children: [
-            createElement("i", {
-                attributes: { class: `icss-${name}` },
-                textContent: " ",
-            }),
-        ],
-    });
-};
-
-const createCard = (project: Project) => {
-    const fragment = document.createDocumentFragment();
-
-    createElement("div", {
-        attributes: { class: "card" },
-        parent: fragment,
-        children: [
-            createElement("div", {
-                attributes: { class: "card__title" },
-                children: [
-                    createElement("h2", {
-                        textContent: project.title,
-                    }),
-                    createElement("div", {
-                        attributes: { class: "card__actions" },
-                        children: [
-                            createElement("a", {
-                                attributes: {
-                                    href: project.githubUrl,
-                                    target: "_blank",
-                                    title: "View project on github",
-                                },
-                                children: [createIcon("github-o")],
-                            }),
-                            createElement("a", {
-                                attributes: {
-                                    href: project.previewUrl,
-                                    title: "View demo page",
-                                },
-                                children: [createIcon("clapper")],
-                            }),
-                        ],
-                    }),
-                ],
-            }),
-            createElement("div", {
-                attributes: { class: "card__description" },
-                textContent: project.description,
-            }),
-        ],
-    });
-
-    return fragment;
-};
-
-document.addEventListener("DOMContentLoaded", () => {
-    const wrapper = document.getElementsByClassName("cards")[0];
-
-    for (const project of projects) {
-        wrapper.appendChild(createCard(project));
+const readStoredTheme = (): Theme | null => {
+    try {
+        const value = window.localStorage.getItem(STORAGE_KEY);
+        return value === "light" || value === "dark" ? value : null;
+    } catch {
+        return null;
     }
-});
+};
+
+const storeTheme = (theme: Theme) => {
+    try {
+        window.localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+        // Storage can be unavailable (private mode, blocked cookies). The
+        // toggle still works for the current page view.
+    }
+};
+
+/** The theme currently in effect: explicit choice first, then OS preference. */
+export const currentTheme = (root: HTMLElement = document.documentElement): Theme => {
+    const explicit = root.dataset.theme;
+
+    if (explicit === "light" || explicit === "dark") {
+        return explicit;
+    }
+
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+};
+
+export const applyTheme = (theme: Theme, root: HTMLElement = document.documentElement) => {
+    root.dataset.theme = theme;
+    storeTheme(theme);
+};
+
+export const toggleTheme = (root: HTMLElement = document.documentElement): Theme => {
+    const next: Theme = currentTheme(root) === "dark" ? "light" : "dark";
+    applyTheme(next, root);
+    return next;
+};
+
+const syncToggleLabel = (button: HTMLElement) => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    button.setAttribute("aria-label", `Switch to ${next} mode`);
+};
+
+export const init = (doc: Document = document) => {
+    const stored = readStoredTheme();
+
+    if (stored) {
+        doc.documentElement.dataset.theme = stored;
+    }
+
+    for (const button of doc.querySelectorAll<HTMLElement>("[data-theme-toggle]")) {
+        syncToggleLabel(button);
+        button.addEventListener("click", () => {
+            toggleTheme(doc.documentElement);
+            syncToggleLabel(button);
+        });
+    }
+
+    for (const el of doc.querySelectorAll("[data-year]")) {
+        el.textContent = String(new Date().getFullYear());
+    }
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => init());
+} else {
+    init();
+}

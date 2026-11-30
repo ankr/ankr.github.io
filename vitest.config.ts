@@ -4,6 +4,7 @@ export default defineConfig({
     test: {
         coverage: {
             include: ["src/**/*.ts"],
+            exclude: ["src/**/*.test.ts", "src/test-setup.ts"],
             reporter: ["text"],
             all: true,
             thresholds: {
@@ -14,6 +15,7 @@ export default defineConfig({
             },
         },
         environment: "jsdom",
+        setupFiles: ["src/test-setup.ts"],
         globals: true,
         reporters: ["default"],
         watch: false,

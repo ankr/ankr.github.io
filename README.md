@@ -1,6 +1,10 @@
 # ankr.dk
 
-My personal website. Built using Typescript and HTML.
+My personal website and portfolio. Static HTML and CSS, with a small amount of TypeScript for the light/dark theme toggle. No framework, no bundler.
+
+## Editing content
+
+All content lives in `src/index.html`. Projects are plain `<article class="project">` blocks; copy one to add another.
 
 ## Testing
 

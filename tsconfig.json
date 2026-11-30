@@ -7,7 +7,7 @@
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "importHelpers": true,
-        "lib": ["ES2022", "dom"],
+        "lib": ["ES2022", "dom", "dom.iterable"],
         "module": "ESNext",
         "moduleResolution": "node",
         "noFallthroughCasesInSwitch": true,
