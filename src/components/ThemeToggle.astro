@@ -1,0 +1,55 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<button class="toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
+  <Icon name="sun" class="toggle__sun" />
+  <Icon name="moon" class="toggle__moon" />
+</button>
+
+<script>
+  import { initThemeToggles } from "../scripts/theme";
+  initThemeToggles();
+</script>
+
+<style>
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-left: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .toggle :global(.toggle__moon) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .toggle :global(.toggle__sun) {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .toggle :global(.toggle__moon) {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .toggle :global(.toggle__sun) {
+      display: none;
+    }
+
+    :global(:root:not([data-theme="light"])) .toggle :global(.toggle__moon) {
+      display: block;
+    }
+  }
+</style>

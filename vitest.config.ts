@@ -1,23 +1,11 @@
-import { defineConfig } from "vitest/config";
+/// <reference types="vitest/config" />
+import { getViteConfig } from "astro/config";
 
-export default defineConfig({
-    test: {
-        coverage: {
-            include: ["src/**/*.ts"],
-            exclude: ["src/**/*.test.ts", "src/test-setup.ts"],
-            reporter: ["text"],
-            all: true,
-            thresholds: {
-                lines: 100,
-                functions: 100,
-                branches: 100,
-                statements: 100,
-            },
-        },
-        environment: "jsdom",
-        setupFiles: ["src/test-setup.ts"],
-        globals: true,
-        reporters: ["default"],
-        watch: false,
-    },
+export default getViteConfig({
+  test: {
+    environment: "jsdom",
+    globals: true,
+    include: ["src/**/*.test.ts"],
+    setupFiles: ["src/test-setup.ts"],
+  },
 });

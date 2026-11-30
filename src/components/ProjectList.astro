@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul class="list">
+  {projects.map(({ data }) => (
+    <li>
+      <a href={data.links[0]!.href}>
+        <span class="list__name">{data.title}</span>
+        <span class="list__desc">{data.summary}</span>
+        <span class="list__lang">{data.tags[0]}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding: 1.1rem 0.25rem;
+    text-decoration: none;
+  }
+
+  a:hover .list__name {
+    color: var(--accent);
+  }
+
+  .list__name {
+    font-weight: 700;
+  }
+
+  .list__lang {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .list__desc {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 52rem) {
+    a {
+      grid-template-columns: 12rem 1fr auto;
+      align-items: baseline;
+    }
+
+    .list__desc {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .list__lang {
+      grid-column: 3;
+    }
+  }
+</style>

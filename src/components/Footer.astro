@@ -1,0 +1,39 @@
+---
+import { site } from "../data/site";
+
+// Rendered at build time; every deploy refreshes it.
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p>
+      © {year} {site.name}
+    </p>
+    <p>
+      Built with Astro. <a href={site.source}>View source</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(3rem, 8vw, 5rem);
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

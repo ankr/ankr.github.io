@@ -1,0 +1,215 @@
+---
+import { getCollection } from "astro:content";
+import Icon from "../components/Icon.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ProjectList from "../components/ProjectList.astro";
+import Section from "../components/Section.astro";
+import { facts, site, socials, toolbox } from "../data/site";
+import Base from "../layouts/Base.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const more = projects.filter((p) => !p.data.featured);
+
+const linkedin = socials.find((s) => s.id === "linkedin")!;
+const github = socials.find((s) => s.id === "github")!;
+---
+
+<Base>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <p class="eyebrow">
+      {site.role} · {site.location}
+    </p>
+    <h1 id="hero-title" class="hero__title">
+      Hi, I'm {site.firstName}.<br />
+      <span class="hero__muted">
+        I build the parts of software you don't see&nbsp;— and make sure they keep working.
+      </span>
+    </h1>
+    <p class="hero__lead">
+      Backend-leaning developer with around two decades of professional experience. I spend my days
+      on APIs, data and the tooling around them, and my evenings on small open-source libraries.
+    </p>
+    <ul class="button-row" aria-label="Find me elsewhere">
+      {socials.map((s, i) => (
+        <li>
+          <a class:list={["button", { "button--primary": i === 0 }]} href={s.href}>
+            <Icon name={s.id} />
+            {s.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Section id="about" number="01" title="About">
+    <div class="about">
+      <div class="about__text">
+        <p>
+          I wrote my first lines of code at 13 and never really stopped. Today most of my work lives
+          on the backend: designing APIs, modelling data, and keeping the
+          build&nbsp;→&nbsp;test&nbsp;→&nbsp;deploy loop fast and uneventful.
+        </p>
+        <p>
+          I'm a big believer in letting tools catch mistakes before people have to. That's why a lot
+          of what I open-source is small, focused tooling: a CI check here, a format-on-save there,
+          a tested little library that does one thing well.
+        </p>
+        <p>
+          Now and then I wander over to the frontend, usually to build something with a{" "}
+          <code>&lt;canvas&gt;</code> and a game loop. A few of the libraries below came out of
+          exactly that.
+        </p>
+      </div>
+      <aside aria-labelledby="toolbox-title">
+        <h3 id="toolbox-title" class="label">
+          Toolbox
+        </h3>
+        <ul class="pills toolbox">
+          {toolbox.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+        <dl class="facts">
+          {facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
+    </div>
+  </Section>
+
+  <Section id="work" number="02" title="Selected work">
+    {featured.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+
+    {more.length > 0 && (
+      <>
+        <h3 class="label more-title">More on GitHub</h3>
+        <ProjectList projects={more} />
+      </>
+    )}
+  </Section>
+
+  <Section id="contact" number="03" title="Contact">
+    <div class="contact">
+      <p class="contact__lead">
+        Want to talk shop, collaborate on something, or just say hi? The easiest way to reach me is
+        on LinkedIn.
+      </p>
+      <p class="button-row">
+        <a class="button button--primary" href={linkedin.href}>
+          Message me on LinkedIn
+        </a>
+        <a class="button" href={github.href}>
+          Follow on GitHub
+        </a>
+      </p>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 10vw, 7rem);
+    padding-bottom: clamp(3rem, 8vw, 5rem);
+  }
+
+  .hero .eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero__title {
+    font-size: clamp(2.25rem, 6.2vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    max-width: 22ch;
+  }
+
+  .hero__muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .hero__lead {
+    margin: 1.75rem 0 2rem;
+    max-width: 38rem;
+    font-size: 1.15rem;
+    color: var(--muted);
+  }
+
+  .about {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 52rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: 4rem;
+    }
+  }
+
+  .about__text {
+    max-width: 40rem;
+    font-size: 1.1rem;
+  }
+
+  .toolbox {
+    margin-bottom: 2rem;
+  }
+
+  .toolbox li {
+    background: var(--surface);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--line);
+    font-size: 0.95rem;
+  }
+
+  .facts dt {
+    color: var(--muted);
+  }
+
+  .facts dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  .more-title {
+    margin-top: 3rem;
+  }
+
+  .contact {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .contact__lead {
+    font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    max-width: 36rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .contact .button-row {
+    margin: 0;
+  }
+</style>

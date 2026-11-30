@@ -1,0 +1,120 @@
+---
+import { Code } from "astro:components";
+import { render, type CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, kind, tags, links, snippet } = project.data;
+const { Content } = await render(project);
+---
+
+<article class="card">
+  <div class="card__body">
+    <p class="eyebrow card__kind">{kind}</p>
+    <h3 class="card__title">{title}</h3>
+    <div class="card__prose">
+      <Content />
+    </div>
+    <ul class="pills card__tags" aria-label="Technologies">
+      {tags.map((tag) => (
+        <li>{tag}</li>
+      ))}
+    </ul>
+    <p class="card__links">
+      {links.map((link) => (
+        <a href={link.href}>
+          {link.label}
+          <Icon name="arrow" class="card__arrow" />
+        </a>
+      ))}
+    </p>
+  </div>
+  {snippet && (
+    <Code
+      code={snippet.code.trimEnd()}
+      lang={snippet.lang as "ts"}
+      theme="vesper"
+      aria-label={`${title} example`}
+    />
+  )}
+</article>
+
+<style>
+  .card {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  @media (min-width: 56rem) {
+    .card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+  }
+
+  .card__kind {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .card__title {
+    font-size: clamp(1.35rem, 3vw, 1.65rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .card__prose {
+    color: var(--muted);
+  }
+
+  .card__prose :global(ul) {
+    padding-left: 1.1rem;
+    margin: 0 0 1rem;
+  }
+
+  .card__prose :global(li) {
+    margin-bottom: 0.35rem;
+  }
+
+  .card__prose :global(a) {
+    color: var(--text);
+  }
+
+  .card__prose :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .card__tags {
+    margin: 1.25rem 0;
+  }
+
+  .card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .card__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .card__links :global(.card__arrow) {
+    width: 0.85em;
+    height: 0.85em;
+  }
+</style>
