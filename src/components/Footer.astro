@@ -7,20 +7,23 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="wrap footer__inner">
+    <p class="footer__status">
+      <span class="pulse"></span> All systems operational
+    </p>
     <p>
       © {year} {site.name}
     </p>
     <p>
-      Built with Astro. <a href={site.source}>View source</a>
+      Built with Astro, deployed by GitHub Actions. <a href={site.source}>Source</a>
     </p>
   </div>
 </footer>
 
 <style>
   .footer {
-    margin-top: clamp(3rem, 8vw, 5rem);
+    margin-top: clamp(5rem, 12vw, 8rem);
     border-top: 1px solid var(--line);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--muted);
   }
 
@@ -28,12 +31,22 @@ const year = new Date().getFullYear();
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-top: 1.5rem;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-top: 1.75rem;
     padding-bottom: 2rem;
   }
 
   p {
     margin: 0;
+  }
+
+  .footer__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ok);
   }
 </style>

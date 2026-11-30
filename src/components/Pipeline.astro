@@ -1,0 +1,387 @@
+---
+/**
+ * Decorative, animated CI pipeline for the hero. Server-renders a finished,
+ * green run (so it reads fine without JS or with reduced motion); the script
+ * then loops through lint → test → build → deploy.
+ */
+const stages = [
+  { name: "lint", time: "0:04" },
+  { name: "test", time: "0:21" },
+  { name: "build", time: "0:12" },
+  { name: "deploy → production", time: "0:05" },
+];
+
+// History strip: mostly green, one red that got fixed on the next run.
+const RUNS = 40;
+const runs = Array.from({ length: RUNS }, (_, i) => (i === 27 ? "fail" : "ok"));
+---
+
+<figure class="pipe is-done" data-pipeline aria-hidden="true">
+  <div class="pipe__bar">
+    <span class="dots">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span class="pipe__file">ship-it.yml</span>
+    <span class="pipe__status" data-status data-state="passed">
+      passed
+    </span>
+  </div>
+
+  <div class="pipe__meta">
+    <span>
+      <b>main</b>
+    </span>
+    <span>a1f9c3e</span>
+    <span>fix: make client app do what it promised</span>
+  </div>
+
+  <ol class="pipe__stages">
+    {stages.map((s) => (
+      <li class="stage" data-stage data-state="done">
+        <span class="stage__icon">
+          <svg viewBox="0 0 16 16" class="stage__check">
+            <path d="M3.5 8.5l3 3 6-7" />
+          </svg>
+        </span>
+        <span class="stage__name">{s.name}</span>
+        <span class="stage__line" />
+        <span class="stage__time" data-time={s.time}>
+          {s.time}
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  <p class="pipe__result" data-result>
+    <span class="pulse"></span>
+    Deployed to production in <b>42s</b>
+    <span class="pipe__when">· Friday, 16:59</span>
+  </p>
+
+  <div class="pipe__runs">
+    <span class="pipe__runs-label">last {RUNS} runs</span>
+    <div class="runs" data-runs>
+      {runs.map((r) => (
+        <i class={r} />
+      ))}
+    </div>
+  </div>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-pipeline]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (root && !reduced) {
+    const stages = [...root.querySelectorAll<HTMLElement>("[data-stage]")];
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const runs = root.querySelector<HTMLElement>("[data-runs]")!;
+
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const fmt = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, "0")}`;
+    const setStatus = (state: string) => {
+      status.dataset["state"] = state;
+      status.textContent = state;
+    };
+
+    // Pause the loop while the card is off-screen.
+    let visible = true;
+    new IntersectionObserver(([entry]) => (visible = entry!.isIntersecting)).observe(root);
+    const whenVisible = async () => {
+      while (!visible || document.hidden) await wait(400);
+    };
+
+    const loop = async () => {
+      for (;;) {
+        await whenVisible();
+        root.classList.remove("is-done");
+        setStatus("queued");
+        for (const s of stages) {
+          s.dataset["state"] = "pending";
+          s.querySelector(".stage__time")!.textContent = "";
+        }
+        await wait(900);
+        setStatus("running");
+
+        for (const s of stages) {
+          const timeEl = s.querySelector<HTMLElement>(".stage__time")!;
+          const duration = 900 + Math.random() * 1100;
+          const started = performance.now();
+          s.dataset["state"] = "running";
+          const timer = setInterval(() => {
+            // Scale up so the counter looks like real CI seconds.
+            timeEl.textContent = fmt((performance.now() - started) * 12);
+          }, 80);
+          await wait(duration);
+          clearInterval(timer);
+          timeEl.textContent = timeEl.dataset["time"] ?? "";
+          s.dataset["state"] = "done";
+        }
+
+        setStatus("passed");
+        root.classList.add("is-done");
+
+        const bar = document.createElement("i");
+        bar.className = "ok new";
+        runs.append(bar);
+        runs.firstElementChild?.remove();
+
+        await wait(5200);
+      }
+    };
+
+    // Let the hero settle before starting the first run.
+    setTimeout(loop, 2200);
+  }
+</script>
+
+<style>
+  .pipe {
+    margin: 0;
+    width: 100%;
+    max-width: 30rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      0 1px 0 0 color-mix(in srgb, #fff 6%, transparent) inset,
+      0 40px 80px -30px var(--glow),
+      0 20px 40px -20px rgb(0 0 0 / 0.25);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    overflow: hidden;
+  }
+
+  .pipe__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .dots i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .pipe__file {
+    color: var(--muted);
+  }
+
+  .pipe__status {
+    margin-left: auto;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border: 1px solid currentColor;
+    transition: color 0.3s;
+  }
+
+  .pipe__status[data-state="passed"] {
+    color: var(--ok);
+  }
+  .pipe__status[data-state="running"] {
+    color: var(--run);
+  }
+  .pipe__status[data-state="queued"] {
+    color: var(--faint);
+  }
+
+  .pipe__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem 0.25rem;
+    color: var(--faint);
+    font-size: 0.72rem;
+  }
+
+  .pipe__meta b {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .pipe__meta span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .pipe__stages {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    color: var(--text);
+    transition: color 0.3s;
+  }
+
+  .stage[data-state="pending"] {
+    color: var(--faint);
+  }
+
+  .stage__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    transition:
+      background 0.3s,
+      border-color 0.3s;
+  }
+
+  .stage__check {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+    transition: stroke-dashoffset 0.4s var(--ease-out) 0.1s;
+  }
+
+  .stage[data-state="done"] .stage__icon {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .stage[data-state="done"] .stage__check {
+    stroke-dashoffset: 0;
+  }
+
+  .stage[data-state="running"] .stage__icon {
+    border-color: var(--run);
+    border-top-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .stage__line {
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 8px);
+  }
+
+  .stage[data-state="running"] .stage__line {
+    background: repeating-linear-gradient(90deg, var(--run) 0 4px, transparent 4px 8px);
+    background-size: 16px 1px;
+    animation: march 0.6s linear infinite;
+  }
+
+  @keyframes march {
+    to {
+      background-position: 16px 0;
+    }
+  }
+
+  .stage__time {
+    min-width: 2.5rem;
+    text-align: right;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pipe__result {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin: 0 1rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ok) 12%, transparent);
+    color: var(--ok);
+    transition:
+      opacity 0.4s,
+      transform 0.4s var(--ease-out);
+  }
+
+  .pipe__result b {
+    font-weight: 600;
+  }
+
+  .pipe__when {
+    color: var(--faint);
+  }
+
+  :global(.js) .pipe:not(.is-done) .pipe__result {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .pipe__runs {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .pipe__runs-label {
+    color: var(--faint);
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .runs {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    height: 1.25rem;
+    overflow: hidden;
+  }
+
+  .runs i {
+    flex: 1 0 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ok) 75%, transparent);
+  }
+
+  .runs i.fail {
+    background: var(--fail);
+  }
+
+  .runs i.new {
+    animation: grow 0.5s var(--ease-out);
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+</style>

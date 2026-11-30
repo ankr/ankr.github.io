@@ -10,8 +10,8 @@ links:
     href: https://github.com/ankr/laravel-migrations-timekeeper
 snippet:
   lang: yaml
+  file: .github/workflows/migrations.yml
   code: |
-    # .github/workflows/migrations.yml
     jobs:
       check-migrations:
         runs-on: ubuntu-latest

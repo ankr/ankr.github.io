@@ -12,6 +12,7 @@ links:
     href: https://github.com/ankr/object-sql.js
 snippet:
   lang: js
+  file: query.js
   code: |
     const users = [
       { name: 'Alice', age: 35 },

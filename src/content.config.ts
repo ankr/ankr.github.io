@@ -29,6 +29,8 @@ const projects = defineCollection({
     snippet: z
       .object({
         lang: z.string(),
+        /** Shown in the code window title bar. */
+        file: z.string().optional(),
         code: z.string(),
       })
       .optional(),

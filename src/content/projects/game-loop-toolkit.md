@@ -12,6 +12,7 @@ links:
     href: https://www.npmjs.com/package/@ankr/timer
 snippet:
   lang: ts
+  file: game.ts
   code: |
     const timer = new Timer();
     const manager = new Manager(timer);

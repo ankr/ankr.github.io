@@ -2,10 +2,11 @@ export const site = {
   name: "Andreas Kristiansen",
   firstName: "Andreas",
   handle: "ankr",
-  role: "Software developer",
+  role: "DevOps & software engineer",
   location: "Copenhagen, DK",
+  timeZone: "Europe/Copenhagen",
   description:
-    "Andreas Kristiansen is a backend-leaning software developer in Copenhagen, building APIs, developer tooling and small open-source libraries.",
+    "Andreas Kristiansen is a DevOps and software engineer in Copenhagen: CI/CD, infrastructure and the guardrails that keep client-facing apps doing what they should.",
   source: "https://github.com/ankr/ankr.github.io",
 } as const;
 
@@ -17,19 +18,24 @@ export const socials: { id: SocialId; label: string; href: string }[] = [
   { id: "npm", label: "npm", href: "https://www.npmjs.com/~ankr" },
 ];
 
-export const toolbox = [
-  "TypeScript",
-  "Node.js",
-  "PHP",
-  "Laravel",
-  "SQL",
-  "Docker",
-  "GitHub Actions",
-  "Bash",
+/** Scrolling keyword band under the hero. */
+export const marquee = [
+  "CI/CD pipelines",
+  "Infrastructure",
+  "Release automation",
+  "Observability",
+  "Backend systems",
+  "Developer experience",
+  "Quality gates",
 ];
 
-export const facts = [
-  { label: "Based in", value: "Copenhagen, Denmark" },
-  { label: "Coding since", value: "Age 13" },
-  { label: "Focus", value: "Backend & developer tooling" },
+export const stack: { group: string; items: string[] }[] = [
+  {
+    group: "Ship & run",
+    items: ["GitHub Actions", "Docker", "Linux", "Bash", "CI/CD"],
+  },
+  {
+    group: "Build",
+    items: ["TypeScript", "Node.js", "PHP", "Laravel", "SQL"],
+  },
 ];
