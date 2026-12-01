@@ -13,10 +13,14 @@ const more = projects.filter((p) => !p.data.featured);
 ---
 
 <Base>
-  <h1>{site.name}</h1>
-  <p>
-    <strong>{site.role}</strong>, {site.location}.
-  </p>
+  <header>
+    <h1>{site.name}</h1>
+    <p>
+      <em>{site.role}</em>
+      {" · "}
+      {site.location}
+    </p>
+  </header>
   <p>
     After close to two decades building backends, I've moved into DevOps: CI/CD, infrastructure and
     the guardrails that let teams ship often without fear. I still keep one eye on the product,
@@ -60,11 +64,16 @@ const more = projects.filter((p) => !p.data.featured);
 
   <section aria-labelledby="work">
     <h2 id="work">Selected work</h2>
-    {featured.map(({ data, Content }) => (
+    {featured.map(({ data, Content }, i) => (
       <article>
+        {i > 0 && <hr />}
         <h3>{data.title}</h3>
         <p>
-          <em>{data.kind}</em> · {data.tags.join(", ")}
+          <small>
+            {data.kind}
+            {" · "}
+            {data.tags.join(", ")}
+          </small>
         </p>
         <Content />
         <p>
@@ -96,7 +105,15 @@ const more = projects.filter((p) => !p.data.featured);
     <h2 id="contact">Contact</h2>
     <p>
       Want to talk pipelines, infrastructure or shipping software people can rely on? The easiest
-      way to reach me is on <a href={socials[1]!.href}>LinkedIn</a>.
+      way to reach me is on LinkedIn.
     </p>
+    <address>
+      {socials.map((s, i) => (
+        <>
+          {i > 0 && <br />}
+          {s.label}: <a href={s.href}>{s.display}</a>
+        </>
+      ))}
+    </address>
   </section>
 </Base>

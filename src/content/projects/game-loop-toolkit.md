@@ -19,6 +19,9 @@ animation:
 - [**@ankr/timer**](https://github.com/ankr/timer.js): a game clock with pause/resume and delta time.
 - [**annie.js**](https://github.com/ankr/annie.js): tweening with easings, driven by the timer.
 
+<details>
+<summary>Example</summary>
+
 ```ts
 const timer = new Timer();
 const manager = new Manager(timer);
@@ -36,3 +39,5 @@ const loop = () => {
   manager.update();
 };
 ```
+
+</details>

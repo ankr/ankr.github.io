@@ -16,6 +16,9 @@ timestamp than what's already on `main`, and run in the wrong order. This
 action compares against the base branch and fails the pull request before that
 ever reaches production.
 
+<details>
+<summary>Example</summary>
+
 ```yaml
 # .github/workflows/migrations.yml
 jobs:
@@ -29,3 +32,5 @@ jobs:
         with:
           base_branch: main
 ```
+
+</details>

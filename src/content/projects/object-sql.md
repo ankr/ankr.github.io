@@ -17,6 +17,9 @@ Query plain JavaScript arrays and objects with a SQL-like, chainable API:
 multiple sources. Started life as a solution to a Codewars kata and grew into a
 fully tested library with its own documentation site.
 
+<details>
+<summary>Example</summary>
+
 ```js
 const users = [
   { name: "Alice", age: 35 },
@@ -31,3 +34,5 @@ q()
   .execute();
 // ['Alice', 'Charlie']
 ```
+
+</details>

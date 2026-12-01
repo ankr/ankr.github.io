@@ -8,9 +8,13 @@ export const site = {
 } as const;
 
 export const socials = [
-  { label: "GitHub", href: "https://github.com/ankr" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/andreas-kristiansen/" },
-  { label: "npm", href: "https://www.npmjs.com/~ankr" },
+  { label: "GitHub", href: "https://github.com/ankr", display: "github.com/ankr" },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/andreas-kristiansen/",
+    display: "linkedin.com/in/andreas-kristiansen",
+  },
+  { label: "npm", href: "https://www.npmjs.com/~ankr", display: "npmjs.com/~ankr" },
 ];
 
 export const stack: { group: string; items: string[] }[] = [
