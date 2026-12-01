@@ -1,7 +1,7 @@
 # ankr.dk
 
 Personal website and portfolio, built with [Astro](https://astro.build). Fully static, no client-side
-JavaScript, and deliberately plain: semantic HTML in browser-default styling, plus a small reset in
+JavaScript, and deliberately plain: semantic HTML in browser-default styling, with a few lines of CSS in
 `public/style.css`.
 
 ## Getting started
@@ -20,7 +20,7 @@ npm run dev       # http://localhost:4321
 | Name, links, toolbox, facts   | `src/data/site.ts`          |
 | Intro, about and contact copy | `src/pages/index.astro`     |
 | Projects                      | `src/content/projects/*.md` |
-| Styles (reset + conveniences) | `public/style.css`          |
+| Styles (a few lines)          | `public/style.css`          |
 
 Each project is a Markdown file. The frontmatter is validated against the schema in
 `src/content.config.ts`. Set `featured: true` to show its full description (code examples go
