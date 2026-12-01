@@ -1,0 +1,17 @@
+/* Browser defaults, with just enough to keep things readable. */
+
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+  line-height: 1.5;
+  font-family: system-ui;
+}
+
+img {
+  max-width: 100%;
+}
+
+pre {
+  overflow-x: auto;
+}

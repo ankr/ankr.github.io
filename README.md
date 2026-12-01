@@ -1,23 +1,44 @@
 # ankr.dk
 
-My personal website. Built using Typescript and HTML.
+Personal website and portfolio, built with [Astro](https://astro.build). Fully static, no client-side
+JavaScript, and deliberately plain: semantic HTML in browser-default styling, with a few lines of CSS in
+`public/style.css`.
 
-## Testing
+## Getting started
 
-Run test suite that utilizes vitest.
+Requires Node 24 (see `.nvmrc`).
 
+```sh
+npm install
+npm run dev       # http://localhost:4321
 ```
-npm test
-```
 
-## Building
+## Editing content
 
-Builds typescript and copy any HTML files from `src/` into `dist/`.
+| What                          | Where                       |
+| ----------------------------- | --------------------------- |
+| Name, links, toolbox, facts   | `src/data/site.ts`          |
+| Intro, about and contact copy | `src/pages/index.astro`     |
+| Projects                      | `src/content/projects/*.md` |
+| Styles (a few lines)          | `public/style.css`          |
 
-```
-npm run build
-```
+Each project is a Markdown file. The frontmatter is validated against the schema in
+`src/content.config.ts`. Set `featured: true` to show its full description (code examples go
+in the body as fenced code blocks); otherwise it's listed by its `summary` under "More on GitHub". `order` controls the sort order.
+
+## Scripts
+
+| Command           | Does                                |
+| ----------------- | ----------------------------------- |
+| `npm run dev`     | Start the dev server                |
+| `npm run build`   | Build the static site into `dist/`  |
+| `npm run preview` | Serve the production build locally  |
+| `npm run check`   | Type-check `.astro` and `.ts` files |
+| `npm run lint`    | Check formatting (Prettier)         |
+| `npm run format`  | Fix formatting                      |
 
 ## Deploy
 
-The `deploy.yml` workflow will run on _pushes_ to `main` branch and put latest release on [ankr.dk](https://ankr.dk) & [ankr.github.io](http://ankr.github.io).
+`.github/workflows/deploy.yml` runs lint, type-check and build on every pull request. Pushes to
+`main` also deploy to GitHub Pages at [ankr.dk](https://ankr.dk). The custom domain comes from
+`public/CNAME`.

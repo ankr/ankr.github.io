@@ -1,0 +1,61 @@
+---
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = `${site.name}: ${site.role}`,
+  description = site.description,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        <a href="/">ankr.dk</a>
+        {" · "}
+        <a href="/#about">About</a>
+        {" · "}
+        <a href="/#work">Work</a>
+        {" · "}
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <hr />
+    <main>
+      <slot />
+    </main>
+    <hr />
+    <footer>
+      <small>
+        © {year} {site.name}
+        {" · "}
+        <a href={site.source}>Source</a>
+      </small>
+    </footer>
+  </body>
+</html>

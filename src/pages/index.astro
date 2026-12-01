@@ -1,0 +1,119 @@
+---
+import { getCollection, render } from "astro:content";
+import { site, socials, stack } from "../data/site";
+import Base from "../layouts/Base.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featured = await Promise.all(
+  projects
+    .filter((p) => p.data.featured)
+    .map(async (p) => ({ ...p, Content: (await render(p)).Content })),
+);
+const more = projects.filter((p) => !p.data.featured);
+---
+
+<Base>
+  <header>
+    <h1>{site.name}</h1>
+    <p>
+      <em>{site.role}</em>
+      {" · "}
+      {site.location}
+    </p>
+  </header>
+  <p>
+    After close to two decades building backends, I've moved into DevOps: CI/CD, infrastructure and
+    the guardrails that let teams ship often without fear. I still keep one eye on the product,
+    making sure the client-facing apps actually do what they're supposed to.
+  </p>
+  <p>
+    {socials.map((s, i) => (
+      <>
+        {i > 0 && " · "}
+        <a href={s.href}>{s.label}</a>
+      </>
+    ))}
+  </p>
+
+  <section aria-labelledby="about">
+    <h2 id="about">About</h2>
+    <p>
+      I wrote my first lines of code at 13 and spent most of my career on the backend: APIs, data
+      models and all the business logic in between.
+    </p>
+    <p>
+      These days I'm on the DevOps side, building the pipelines, infrastructure and automation that
+      get code from a pull request to production safely, plus the checks that catch problems before
+      customers do.
+    </p>
+    <p>
+      I haven't stopped caring about what ships, though. A green pipeline only matters if the app at
+      the end of it does what it's supposed to, so I keep one foot firmly in the product.
+    </p>
+
+    <h3>Stack</h3>
+    <dl>
+      {stack.map((group) => (
+        <>
+          <dt>{group.group}</dt>
+          <dd>{group.items.join(", ")}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="work">
+    <h2 id="work">Selected work</h2>
+    {featured.map(({ data, Content }, i) => (
+      <article>
+        {i > 0 && <hr />}
+        <h3>{data.title}</h3>
+        <p>
+          <small>
+            {data.kind}
+            {" · "}
+            {data.tags.join(", ")}
+          </small>
+        </p>
+        <Content />
+        <p>
+          {data.links.map((link, i) => (
+            <>
+              {i > 0 && " · "}
+              <a href={link.href}>{link.label}</a>
+            </>
+          ))}
+        </p>
+      </article>
+    ))}
+
+    {more.length > 0 && (
+      <>
+        <h3>More on GitHub</h3>
+        <ul>
+          {more.map(({ data }) => (
+            <li>
+              <a href={data.links[0]!.href}>{data.title}</a>: {data.summary}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">Contact</h2>
+    <p>
+      Want to talk pipelines, infrastructure or shipping software people can rely on? The easiest
+      way to reach me is on LinkedIn.
+    </p>
+    <address>
+      {socials.map((s, i) => (
+        <>
+          {i > 0 && <br />}
+          {s.label}: <a href={s.href}>{s.display}</a>
+        </>
+      ))}
+    </address>
+  </section>
+</Base>
