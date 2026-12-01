@@ -3,6 +3,8 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://ankr.dk",
-  // Static output for GitHub Pages; prefetch internal links on hover.
-  prefetch: true,
+  markdown: {
+    // Plain <pre><code>, styled by the browser.
+    syntaxHighlight: false,
+  },
 });

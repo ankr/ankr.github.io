@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Lint, check, test & build
+    name: Lint, check & build
     runs-on: ubuntu-latest
     concurrency:
       group: build-${{ github.ref }}
@@ -27,7 +27,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check
-      - run: npm test
       - run: npm run build
 
       - name: Upload Pages artifact

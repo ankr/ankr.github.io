@@ -1,7 +1,4 @@
 ---
-import "../styles/global.css";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
 import { site } from "../data/site";
 
 interface Props {
@@ -11,12 +8,13 @@ interface Props {
 }
 
 const {
-  title = `${site.name} — ${site.role}`,
+  title = `${site.name}: ${site.role}`,
   description = site.description,
   noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -28,58 +26,37 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b0a" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- Before first paint: mark JS as available (enables reveal animations)
-         and apply a saved theme so there's no flash. -->
-    <script is:inline>
-      document.documentElement.classList.add("js");
-      try {
-        var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">
-      Skip to content
-    </a>
-    <Header />
-    <main id="main">
+    <header>
+      <nav aria-label="Main">
+        <a href="/">ankr.dk</a>
+        {" · "}
+        <a href="/#about">About</a>
+        {" · "}
+        <a href="/#work">Work</a>
+        {" · "}
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+    <hr />
+    <main>
       <slot />
     </main>
-    <Footer />
-    <script>
-      import { initClocks, initReveal, initSpotlight } from "../scripts/effects";
-      initReveal();
-      initSpotlight();
-      initClocks();
-    </script>
+    <hr />
+    <footer>
+      <small>
+        © {year} {site.name}
+        {" · "}
+        <a href={site.source}>Source</a>
+      </small>
+    </footer>
   </body>
 </html>
-
-<style>
-  .skip-link {
-    position: absolute;
-    left: 1rem;
-    top: -3rem;
-    z-index: 10;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .skip-link:focus {
-    top: 1rem;
-  }
-</style>

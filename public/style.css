@@ -1,0 +1,53 @@
+/*
+ * Browser defaults, plus a small reset and a few conveniences.
+ */
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Let the browser render its own dark mode when the OS asks for it. */
+  color-scheme: light dark;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Conveniences */
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+:target {
+  scroll-margin-top: 1rem;
+}

@@ -1,482 +1,102 @@
 ---
-import { getCollection } from "astro:content";
-import Icon from "../components/Icon.astro";
-import Marquee from "../components/Marquee.astro";
-import Pipeline from "../components/Pipeline.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import ProjectList from "../components/ProjectList.astro";
-import Section from "../components/Section.astro";
-import { marquee, site, socials, stack } from "../data/site";
+import { getCollection, render } from "astro:content";
+import { site, socials, stack } from "../data/site";
 import Base from "../layouts/Base.astro";
-import { formatClock } from "../scripts/effects";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.filter((p) => p.data.featured);
+const featured = await Promise.all(
+  projects
+    .filter((p) => p.data.featured)
+    .map(async (p) => ({ ...p, Content: (await render(p)).Content })),
+);
 const more = projects.filter((p) => !p.data.featured);
-
-const linkedin = socials.find((s) => s.id === "linkedin")!;
-const github = socials.find((s) => s.id === "github")!;
 ---
 
 <Base>
-  <!-- ============ Hero ============ -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__bg" aria-hidden="true">
-      <div class="hero__grid"></div>
-      <div class="hero__glow hero__glow--a"></div>
-      <div class="hero__glow hero__glow--b"></div>
-    </div>
+  <h1>{site.name}</h1>
+  <p>
+    <strong>{site.role}</strong>, {site.location}.
+  </p>
+  <p>
+    After close to two decades building backends, I've moved into DevOps: CI/CD, infrastructure and
+    the guardrails that let teams ship often without fear. I still keep one eye on the product,
+    making sure the client-facing apps actually do what they're supposed to.
+  </p>
+  <p>
+    {socials.map((s, i) => (
+      <>
+        {i > 0 && " · "}
+        <a href={s.href}>{s.label}</a>
+      </>
+    ))}
+  </p>
 
-    <div class="wrap">
-      <p class="eyebrow hero__eyebrow" data-reveal>
-        <span class="pulse"></span>
-        {site.name} · {site.role} · {site.location}
-      </p>
+  <section aria-labelledby="about">
+    <h2 id="about">About</h2>
+    <p>
+      I wrote my first lines of code at 13 and spent most of my career on the backend: APIs, data
+      models and all the business logic in between.
+    </p>
+    <p>
+      These days I'm on the DevOps side, building the pipelines, infrastructure and automation that
+      get code from a pull request to production safely, plus the checks that catch problems before
+      customers do.
+    </p>
+    <p>
+      I haven't stopped caring about what ships, though. A green pipeline only matters if the app at
+      the end of it does what it's supposed to, so I keep one foot firmly in the product.
+    </p>
 
-      <h1 id="hero-title" class="hero__title" data-reveal style="--reveal-i: 1">
-        I keep software <span class="hl">shipping</span>&nbsp;—{" "}
-        <span class="hero__muted">and doing what it promised.</span>
-      </h1>
-
-      <div class="hero__grid-layout">
-        <div class="hero__copy" data-reveal style="--reveal-i: 2">
-          <p class="hero__lead">
-            Hi, I'm {site.firstName}. After close to two decades building backends, I've moved into{" "}
-            <strong>DevOps</strong>: CI/CD, infrastructure and the guardrails that let teams ship
-            often without fear. I still keep one eye on the product, making sure the client-facing
-            apps actually do what they're supposed to.
-          </p>
-          <ul class="button-row" aria-label="Find me elsewhere">
-            <li>
-              <a class="button button--primary" href="#work">
-                See my work
-                <Icon name="arrow" />
-              </a>
-            </li>
-            {socials.map((s) => (
-              <li>
-                <a class="button" href={s.href}>
-                  <Icon name={s.id} />
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="hero__visual" data-reveal style="--reveal-i: 3">
-          <Pipeline />
-        </div>
-      </div>
-    </div>
+    <h3>Stack</h3>
+    <dl>
+      {stack.map((group) => (
+        <>
+          <dt>{group.group}</dt>
+          <dd>{group.items.join(", ")}</dd>
+        </>
+      ))}
+    </dl>
   </section>
 
-  <Marquee items={marquee} />
-
-  <!-- ============ About ============ -->
-  <Section id="about" number="01" kicker="About" title="From the backend to the pipeline.">
-    <div class="bento">
-      <article class="tile tile--story" data-spotlight data-reveal>
-        <p class="label">The short version</p>
-        <p class="story__lead">
-          I wrote my first lines of code at 13 and spent most of my career on the backend: APIs,
-          data models and all the business logic in between.
-        </p>
+  <section aria-labelledby="work">
+    <h2 id="work">Selected work</h2>
+    {featured.map(({ data, Content }) => (
+      <article>
+        <h3>{data.title}</h3>
         <p>
-          These days I'm on the DevOps side, building the pipelines, infrastructure and automation
-          that get code from a pull request to production safely, plus the checks that catch
-          problems before customers do.
+          <em>{data.kind}</em> · {data.tags.join(", ")}
         </p>
+        <Content />
         <p>
-          I haven't stopped caring about what ships, though. A green pipeline only matters if the
-          app at the end of it does what it's supposed to, so I keep one foot firmly in the product.
+          {data.links.map((link, i) => (
+            <>
+              {i > 0 && " · "}
+              <a href={link.href}>{link.label}</a>
+            </>
+          ))}
         </p>
       </article>
-
-      <article class="tile tile--now" data-spotlight data-reveal style="--reveal-i: 1">
-        <p class="label">
-          <span class="pulse"></span> Now
-        </p>
-        <p class="tile__big">DevOps</p>
-        <p class="tile__sub">Pipelines, infrastructure &amp; release automation</p>
-      </article>
-
-      <article class="tile" data-spotlight data-reveal style="--reveal-i: 2">
-        <p class="label">Experience</p>
-        <p class="tile__big tile__big--grad">
-          ~20<span>yrs</span>
-        </p>
-        <p class="tile__sub">Writing software professionally</p>
-      </article>
-
-      <article class="tile" data-spotlight data-reveal style="--reveal-i: 3">
-        <p class="label">Local time</p>
-        <p class="tile__big mono" data-clock={site.timeZone}>
-          {formatClock(new Date(), site.timeZone)}
-        </p>
-        <p class="tile__sub">Copenhagen, Denmark</p>
-      </article>
-
-      <article class="tile" data-spotlight data-reveal style="--reveal-i: 4">
-        <p class="label">First line of code</p>
-        <p class="tile__big">Age 13</p>
-        <p class="tile__sub">And never really stopped</p>
-      </article>
-
-      <article class="tile tile--stack" data-spotlight data-reveal>
-        {stack.map((group) => (
-          <div class="stack__group">
-            <p class="label">{group.group}</p>
-            <ul class="pills">
-              {group.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </article>
-    </div>
-  </Section>
-
-  <!-- ============ Work ============ -->
-  <Section id="work" number="02" kicker="Selected work" title="Things I've built and shipped.">
-    {featured.map((project, i) => (
-      <ProjectCard project={project} index={i} />
     ))}
 
     {more.length > 0 && (
       <>
-        <p class="label more-title" data-reveal>
-          More on GitHub
-        </p>
-        <ProjectList projects={more} />
+        <h3>More on GitHub</h3>
+        <ul>
+          {more.map(({ data }) => (
+            <li>
+              <a href={data.links[0]!.href}>{data.title}</a>: {data.summary}
+            </li>
+          ))}
+        </ul>
       </>
     )}
-  </Section>
+  </section>
 
-  <!-- ============ Contact ============ -->
-  <section id="contact" class="contact wrap" aria-labelledby="contact-title">
-    <div class="contact__card" data-reveal>
-      <div class="contact__glow" aria-hidden="true"></div>
-      <p class="section-kicker">
-        <span>03</span> Contact
-      </p>
-      <h2 id="contact-title" class="contact__title">
-        Let's make your deploys <span class="hl">boring</span>.
-      </h2>
-      <p class="contact__lead">
-        Want to talk pipelines, infrastructure or shipping software people can rely on? The easiest
-        way to reach me is on LinkedIn.
-      </p>
-      <p class="button-row contact__buttons">
-        <a class="button button--primary" href={linkedin.href}>
-          <Icon name="linkedin" />
-          Message me on LinkedIn
-        </a>
-        <a class="button" href={github.href}>
-          <Icon name="github" />
-          Follow on GitHub
-        </a>
-      </p>
-    </div>
+  <section aria-labelledby="contact">
+    <h2 id="contact">Contact</h2>
+    <p>
+      Want to talk pipelines, infrastructure or shipping software people can rely on? The easiest
+      way to reach me is on <a href={socials[1]!.href}>LinkedIn</a>.
+    </p>
   </section>
 </Base>
-
-<style>
-  /* ---------- Hero ---------- */
-  .hero {
-    position: relative;
-    margin-top: -4rem;
-    padding-top: clamp(8rem, 16vw, 11rem);
-    padding-bottom: clamp(4rem, 9vw, 7rem);
-    overflow: hidden;
-  }
-
-  .hero__bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  .hero__grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 56px 56px;
-    background-position: center top;
-    -webkit-mask: radial-gradient(ellipse 80% 70% at 60% 30%, #000 30%, transparent 75%);
-    mask: radial-gradient(ellipse 80% 70% at 60% 30%, #000 30%, transparent 75%);
-  }
-
-  .hero__glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.9;
-  }
-
-  .hero__glow--a {
-    width: 46rem;
-    height: 30rem;
-    right: -10rem;
-    top: 8rem;
-    background: radial-gradient(closest-side, var(--glow), transparent);
-    animation: drift 18s ease-in-out infinite alternate;
-  }
-
-  .hero__glow--b {
-    width: 30rem;
-    height: 22rem;
-    left: -8rem;
-    top: -6rem;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--accent-2) 22%, transparent),
-      transparent
-    );
-    animation: drift 22s ease-in-out infinite alternate-reverse;
-  }
-
-  @keyframes drift {
-    to {
-      transform: translate(-6rem, 3rem) scale(1.15);
-    }
-  }
-
-  .hero__eyebrow {
-    margin-bottom: 1.75rem;
-  }
-
-  .hero__title {
-    font-size: clamp(2.6rem, 7.4vw, 6.5rem);
-    font-weight: 700;
-    line-height: 0.98;
-    letter-spacing: -0.05em;
-    max-width: 15ch;
-  }
-
-  .hero__muted {
-    color: var(--faint);
-  }
-
-  .hl {
-    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .hero__grid-layout {
-    display: grid;
-    gap: 3rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-    align-items: center;
-  }
-
-  @media (min-width: 60rem) {
-    .hero__grid-layout {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-      gap: 4rem;
-    }
-  }
-
-  .hero__lead {
-    max-width: 36rem;
-    margin-bottom: 2rem;
-    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-    color: var(--muted);
-  }
-
-  .hero__lead strong {
-    color: var(--text);
-  }
-
-  .hero__visual {
-    display: flex;
-    justify-content: center;
-  }
-
-  /* ---------- About bento ---------- */
-  .bento {
-    display: grid;
-    gap: 1rem;
-  }
-
-  @media (min-width: 44rem) {
-    .bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .tile--story,
-    .tile--stack {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .tile--story {
-      grid-column: span 2;
-      grid-row: span 2;
-    }
-    .tile--stack {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .tile {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
-    border-radius: var(--radius);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    min-height: 11rem;
-  }
-
-  .tile .label {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .tile--story {
-    color: var(--muted);
-  }
-
-  .story__lead {
-    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: 1.25rem;
-  }
-
-  .tile--story p:last-child {
-    margin-bottom: 0;
-  }
-
-  .tile__big {
-    margin: auto 0 0.25rem;
-    font-size: clamp(2.25rem, 4vw, 3rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-
-  .tile__big span {
-    font-size: 0.4em;
-    letter-spacing: 0;
-    margin-left: 0.35rem;
-    color: var(--muted);
-    -webkit-text-fill-color: var(--muted);
-  }
-
-  .tile__big--grad {
-    background: linear-gradient(100deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .tile__big.mono {
-    font-weight: 500;
-    letter-spacing: -0.03em;
-  }
-
-  .tile__sub {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--muted);
-  }
-
-  .tile--now {
-    background:
-      radial-gradient(
-        120% 120% at 100% 0%,
-        color-mix(in srgb, var(--ok) 14%, transparent),
-        transparent 60%
-      ),
-      var(--surface);
-  }
-
-  .tile--stack {
-    min-height: 0;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1.5rem 3rem;
-  }
-
-  .stack__group .label {
-    margin-bottom: 0.75rem;
-  }
-
-  /* ---------- Work ---------- */
-  .more-title {
-    margin-top: 4rem;
-  }
-
-  /* ---------- Contact ---------- */
-  .contact {
-    padding-top: clamp(5rem, 12vw, 9rem);
-    scroll-margin-top: 3rem;
-  }
-
-  .contact__card {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding: clamp(2rem, 7vw, 5.5rem) clamp(1.5rem, 6vw, 5rem);
-    border-radius: calc(var(--radius) + 10px);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    text-align: center;
-  }
-
-  .contact__glow {
-    position: absolute;
-    inset: auto -20% -60% -20%;
-    height: 120%;
-    z-index: -1;
-    background: radial-gradient(closest-side, var(--glow), transparent);
-    filter: blur(40px);
-  }
-
-  .section-kicker {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-    margin-bottom: 1.5rem;
-  }
-
-  .section-kicker span {
-    color: var(--accent);
-    margin-right: 0.5rem;
-  }
-
-  .contact__title {
-    font-size: clamp(2.4rem, 7vw, 5.5rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 1;
-    max-width: 14ch;
-    margin: 0 auto;
-  }
-
-  .contact__lead {
-    max-width: 34rem;
-    margin: 1.75rem auto 2.25rem;
-    color: var(--muted);
-    font-size: 1.1rem;
-  }
-
-  .contact__buttons {
-    justify-content: center;
-  }
-</style>
